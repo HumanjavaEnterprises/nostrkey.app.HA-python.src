@@ -61,5 +61,4 @@ or `load` explicitly.
 
 ## Page
 
-User-facing landing page is at https://loginwithnostr.com/python-agents (sibling
-to /openclaw). Source: `~/development/loginwithnostr.web.landingpage.src/docs/hermes/`.
+User-facing landing page is at https://loginwithnostr.com/python-agents. Source: `~/development/loginwithnostr.web.landingpage.src/docs/hermes/`.
