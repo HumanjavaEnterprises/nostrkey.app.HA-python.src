@@ -1,4 +1,4 @@
-# NostrKey for Hermes — dev context
+# NostrKey for Hermes: dev context
 
 This is the **Hermes Agent** build of nostrkey. Sibling repo:
 `~/development/nostrkey.app.OC-python.src` (the OpenClaw build, which
@@ -19,7 +19,7 @@ to both repos until/unless we collapse to a single source of truth.
 ```
 nostrkey.app.HA-python.src/
 ├── plugin.yaml              # Hermes manifest
-├── __init__.py              # register(ctx) — adds plugin dir to sys.path, then registers tools
+├── __init__.py              # register(ctx): adds plugin dir to sys.path, then registers tools
 ├── tools.py                 # Schemas + handlers (5 tools)
 ├── after-install.md         # Shown after `hermes plugins install`
 ├── nostrkey/                # Vendored core lib (mirror of OC repo's src/nostrkey/)
@@ -43,7 +43,7 @@ the shim can go.
 
 Hermes's tool dispatcher injects `task_id`, `user_task`, and
 sometimes `parent_agent` into every handler call. All handlers in
-this plugin accept `(args, **kw)` to swallow them — match the
+this plugin accept `(args, **kw)` to swallow them. Match the
 in-tree convention even though the dispatcher is now tolerant.
 
 The dispatcher tolerance is real: `HumanjavaEnterprises/hermes-agent`
@@ -56,7 +56,7 @@ not yet opened.
 ## Tool surface
 
 Module-level singleton holds the current identity for the session; tools
-share it. No auto-load on plugin init — the agent must call `generate`
+share it. No auto-load on plugin init: the agent must call `generate`
 or `load` explicitly.
 
 ## Page

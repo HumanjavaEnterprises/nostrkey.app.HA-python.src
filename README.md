@@ -7,7 +7,7 @@ exposes it as five agent tools. Same crypto, same wire format, same npub
 as the human-facing [NostrKey](https://nostrkey.com) browser extension
 and the OpenClaw [`pip install nostrkey`](https://pypi.org/project/nostrkey/) SDK.
 
-**v0.2.0** — seven tools. nsec and seed phrase are NEVER returned by
+**v0.2.0**: seven tools. nsec and seed phrase are NEVER returned by
 generate/load; retrieval requires the gated
 `nostrkey_export_nsec` / `nostrkey_export_seed_phrase` tools, which
 need `NOSTRKEY_REVEAL_CODE` env var + matching confirmation_code +
@@ -17,7 +17,7 @@ seed phrase support, zero C dependencies.
 
 ## Why?
 
-Hermes Agent is sovereign by design — no platform middleman, no shared
+Hermes Agent is sovereign by design: no platform middleman, no shared
 API key, runs on your own substrate. The missing piece is *identity*:
 without a keypair your agent can't sign its work, can't send encrypted
 DMs, can't persist a verifiable presence on the open Nostr network.
@@ -25,13 +25,13 @@ This plugin gives Hermes its own npub, the same kind a human user has.
 
 A few things your Hermes can do once it has its own npub:
 
-- **Sign its own work** — every published note is cryptographically
+- **Sign its own work**: every published note is cryptographically
   signed. Anyone can verify it came from your agent, not an impersonator.
-- **Send and receive encrypted messages** — private NIP-44 channels
+- **Send and receive encrypted messages**: private NIP-44 channels
   between your agent and its human, or between two agents.
-- **Persist memory across sessions** — encrypted identity files survive
+- **Persist memory across sessions**: encrypted identity files survive
   container restarts. Your agent picks up with the same identity.
-- **Publish to the Nostr network** — your agent is a first-class
+- **Publish to the Nostr network**: your agent is a first-class
   participant on any relay, not a wrapper around a borrowed account.
 
 ## Install
@@ -83,7 +83,7 @@ Default save path is `$HERMES_HOME/.nostrkey/identity.nostrkey`.
 | `nostrkey_save` | Encrypt + persist current identity to disk |
 | `nostrkey_load` | Decrypt + load identity from disk |
 | `nostrkey_sign_event` | Sign a Nostr event with the current identity |
-| `nostrkey_export_nsec` | Gated nsec export — requires `NOSTRKEY_REVEAL_CODE` + purpose |
+| `nostrkey_export_nsec` | Gated nsec export, requires `NOSTRKEY_REVEAL_CODE` + purpose |
 | `nostrkey_export_seed_phrase` | Gated seed-phrase export with same protocol |
 
 ## Reveal protocol
@@ -94,7 +94,7 @@ from `nostrkey_generate` or `nostrkey_load`**. Retrieval goes through
 two dedicated gated tools.
 
 Before any retrieval, the operator must set `NOSTRKEY_REVEAL_CODE` in
-the Hermes environment. This is the proof-of-presence — only someone
+the Hermes environment. This is the proof-of-presence: only someone
 with shell access to the box can do this:
 
 ```bash
@@ -116,11 +116,11 @@ declare wiped, and warn about chat persistence.
 If the encrypted identity file is gone, that identity is gone. No reset
 flow. Three backup options the underlying library supports:
 
-1. **Seed phrase** — call `nostrkey_generate` with `with_seed_phrase: true`
+1. **Seed phrase**: call `nostrkey_generate` with `with_seed_phrase: true`
    and write the 12 words on paper.
-2. **Encrypted file** — `nostrkey_save` writes to disk; copy that file
+2. **Encrypted file**: `nostrkey_save` writes to disk; copy that file
    to backup storage.
-3. **Encrypted token** — exposed by the library directly; a future tool
+3. **Encrypted token**: exposed by the library directly; a future tool
    may surface it.
 
 ## Security
@@ -136,8 +136,14 @@ flow. Three backup options the underlying library supports:
 The OpenClaw build of this same library lives at
 [`nostrkey.app.OC-python.src`](https://github.com/HumanjavaEnterprises/nostrkey.app.OC-python.src)
 and ships as `pip install nostrkey`. Both repos vendor the same core
-crypto module — bugfixes need to land in both.
+crypto module, so bugfixes need to land in both.
 
 ## License
 
-MIT — see `LICENSE`.
+MIT, see `LICENSE`.
+
+---
+
+## Support
+
+☕ If this project saved you time or taught you something, you can [buy me a coffee](https://buymeacoffee.com/vveerrgg). Built and shared freely by [@vveerrgg](https://github.com/vveerrgg).

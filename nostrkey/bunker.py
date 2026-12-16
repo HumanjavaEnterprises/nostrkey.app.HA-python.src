@@ -118,7 +118,7 @@ class BunkerClient:
     async def _send_request(self, method: str, params: list) -> dict | None:
         """Send an encrypted NIP-46 request and wait for response."""
         if not self._ws or not self._remote_pubkey:
-            raise RuntimeError("Not connected — call connect() first")
+            raise RuntimeError("Not connected: call connect() first")
 
         request_id = str(uuid.uuid4())
         request = json.dumps({"id": request_id, "method": method, "params": params})

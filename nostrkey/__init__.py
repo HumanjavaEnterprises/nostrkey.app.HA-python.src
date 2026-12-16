@@ -1,4 +1,4 @@
-"""NostrKey — Nostr identity SDK for OpenClaw AI entities."""
+"""NostrKey: Nostr identity SDK for OpenClaw AI entities."""
 
 from nostrkey.identity import Identity
 from nostrkey.keys import generate_keypair, nsec_to_hex, npub_to_hex, hex_to_nsec, hex_to_npub

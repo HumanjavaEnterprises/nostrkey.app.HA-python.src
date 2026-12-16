@@ -151,7 +151,7 @@ def decrypt(recipient_nsec: str, sender_npub: str, ciphertext_b64: str) -> str:
     # Verify HMAC
     expected_mac = hmac.new(hmac_key, nonce + encrypted, hashlib.sha256).digest()
     if not hmac.compare_digest(mac, expected_mac):
-        raise ValueError("HMAC verification failed — message tampered or wrong key")
+        raise ValueError("HMAC verification failed: message tampered or wrong key")
 
     from nostrkey._chacha20 import chacha20_encrypt
 

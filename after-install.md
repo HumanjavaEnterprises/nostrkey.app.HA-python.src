@@ -1,12 +1,12 @@
-# nostrkey for Hermes — installed ✓
+# nostrkey for Hermes: installed ✓
 
 Your Hermes Agent now has 5 tools in the `nostrkey` toolset:
 
-- `nostrkey_generate` — create a fresh keypair
-- `nostrkey_whoami` — print loaded npub
-- `nostrkey_save` — encrypt + persist to disk
-- `nostrkey_load` — decrypt + load from disk
-- `nostrkey_sign_event` — sign a Nostr event
+- `nostrkey_generate`: create a fresh keypair
+- `nostrkey_whoami`: print loaded npub
+- `nostrkey_save`: encrypt + persist to disk
+- `nostrkey_load`: decrypt + load from disk
+- `nostrkey_sign_event`: sign a Nostr event
 
 ## First run
 
@@ -14,7 +14,7 @@ Your Hermes Agent now has 5 tools in the `nostrkey` toolset:
 > Generate me a Nostr identity, then save it.
 ```
 
-The default save location is `$HERMES_HOME/.nostrkey/identity.nostrkey` —
+The default save location is `$HERMES_HOME/.nostrkey/identity.nostrkey`,
 encrypted with the passphrase you supply. If you lose the passphrase the
 identity is gone; there is no recovery flow.
 

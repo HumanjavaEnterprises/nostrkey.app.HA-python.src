@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Adopted the shared open source repo standard: SECURITY.md with private GitHub reporting, CONTRIBUTING.md, CODE_OF_CONDUCT.md, issue and pull request templates, and a Support section in the README. All contact goes through GitHub.
+- Punctuation cleanup across docs, comments and messages. No behavior change.
+
 ## [0.2.1] - 2026-12-16
 
 ### Fixed

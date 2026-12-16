@@ -16,7 +16,7 @@ from nostrkey._secp256k1 import schnorr_verify as _schnorr_verify
 class NostrEvent:
     """A signed Nostr event.
 
-    Warning: Do not modify fields after signing — the signature will be invalid.
+    Warning: Do not modify fields after signing, or the signature will be invalid.
     """
 
     id: str

@@ -54,7 +54,7 @@ def _chacha20_block(key: bytes, counter: int, nonce: bytes) -> bytes:
 
 
 def chacha20_encrypt(key: bytes, nonce: bytes, data: bytes) -> bytes:
-    """Encrypt/decrypt data using ChaCha20 (symmetric — same function for both)."""
+    """Encrypt/decrypt data using ChaCha20 (symmetric: same function for both)."""
     result = bytearray()
     counter = 0
     for i in range(0, len(data), 64):

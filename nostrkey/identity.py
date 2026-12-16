@@ -200,7 +200,7 @@ class Identity:
         if version not in (2, 3):
             if version == 1:
                 raise ValueError(
-                    "Version 1 identity files are no longer supported — re-save with a current version"
+                    "Version 1 identity files are no longer supported. Re-save with a current version"
                 )
             raise ValueError(f"Unsupported identity file version: {version}")
 
@@ -247,7 +247,7 @@ class Identity:
     def export_token(self, passphrase: str) -> str:
         """Export the identity as a single encrypted string.
 
-        Portable format — paste into a password manager, a DM to yourself,
+        Portable format: paste into a password manager, a DM to yourself,
         or an environment variable. Uses the same ChaCha20-Poly1305 AEAD
         encryption as save(), but returns a string instead of writing a file.
 

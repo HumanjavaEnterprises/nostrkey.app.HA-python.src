@@ -132,7 +132,7 @@ def schnorr_sign(private_key_bytes: bytes, msg_hash: bytes) -> bytes:
         % N
     )
     if k0 == 0:
-        raise ValueError("Nonce is zero — retry with different aux randomness")
+        raise ValueError("Nonce is zero, retry with different aux randomness")
 
     R = _point_mul(k0, G)
     if R is None:

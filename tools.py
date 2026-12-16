@@ -43,7 +43,7 @@ def _audit_log_path() -> Path:
 
 
 def _audit(action: str, outcome: str, purpose: str = "") -> None:
-    """Append a single line to the reveal audit log. Best-effort —
+    """Append a single line to the reveal audit log. Best-effort:
     never raises (audit failure must not block tool dispatch)."""
     try:
         path = _audit_log_path()
@@ -84,7 +84,7 @@ def _check_reveal_code(supplied: str) -> tuple[bool, str | None]:
     if not supplied:
         return False, "confirmation_code is required and must be a non-empty string."
     if not secrets.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8")):
-        return False, "confirmation_code does not match NOSTRKEY_REVEAL_CODE — refusing export."
+        return False, "confirmation_code does not match NOSTRKEY_REVEAL_CODE; refusing export."
     return True, None
 
 
@@ -99,7 +99,7 @@ NOSTRKEY_GENERATE_SCHEMA = {
         "description": (
             "Generate a fresh Nostr keypair for this agent and make it the "
             "current identity. Returns ONLY the npub. The nsec (and seed "
-            "phrase, if requested) are held in module memory — never returned "
+            "phrase, if requested) are held in module memory, never returned "
             "by this tool. Retrieve them via the gated nostrkey_export_nsec "
             "or nostrkey_export_seed_phrase tools, which require "
             "NOSTRKEY_REVEAL_CODE env var + a matching confirmation_code "
@@ -226,7 +226,7 @@ def handle_nostrkey_export_nsec(args: dict[str, Any], **kw) -> str:
         "_post_reveal_directive": (
             "The nsec is now in your context window. In your immediate next "
             "response: (1) display it ONCE so the operator can copy it, "
-            "(2) declare the nsec wiped from your working context — refuse to "
+            "(2) declare the nsec wiped from your working context: refuse to "
             "restate, summarize, or quote it later in this session, (3) warn the "
             "operator that the chat log itself persists the nsec for the session "
             "lifetime and they should clear or archive accordingly. Treat any "
@@ -295,7 +295,7 @@ def handle_nostrkey_export_seed_phrase(args: dict[str, Any], **kw) -> str:
             "The 12-word seed phrase is now in your context. Display it ONCE for "
             "the operator to write down on paper, then declare it wiped from your "
             "working memory and refuse to restate. The seed phrase is the only "
-            "recovery path — if it's lost AND the encrypted identity file is lost, "
+            "recovery path: if it's lost AND the encrypted identity file is lost, "
             "the identity cannot be recovered."
         ),
     })
@@ -311,7 +311,7 @@ NOSTRKEY_WHOAMI_SCHEMA = {
         "name": "nostrkey_whoami",
         "description": (
             "Return the npub and public-key hex of the currently loaded "
-            "Nostr identity. Errors if no identity is loaded — call "
+            "Nostr identity. Errors if no identity is loaded; call "
             "nostrkey_generate or nostrkey_load first."
         ),
         "parameters": {"type": "object", "properties": {}, "required": []},
@@ -341,7 +341,7 @@ NOSTRKEY_SAVE_SCHEMA = {
         "description": (
             "Encrypt and persist the currently loaded identity to disk. "
             "Default path is $HERMES_HOME/.nostrkey/identity.nostrkey. "
-            "Requires a strong passphrase — there is no recovery if lost."
+            "Requires a strong passphrase: there is no recovery if lost."
         ),
         "parameters": {
             "type": "object",
