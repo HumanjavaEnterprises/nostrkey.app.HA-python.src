@@ -9,27 +9,29 @@ and the OpenClaw [`pip install nostrkey`](https://pypi.org/project/nostrkey/) SD
 
 The nsec and seed phrase are never returned by generate or load;
 retrieval goes through two gated export tools (see
-[Reveal protocol](#reveal-protocol)). Encrypted backup, BIP-39 seed
-phrase support, zero C dependencies.
+[Reveal protocol](#reveal-protocol)). Encrypted backup and BIP-39 seed
+phrase support.
 
 ## Why?
 
 Hermes Agent is sovereign by design: no platform middleman, no shared
 API key, runs on your own substrate. The missing piece is *identity*:
-without a keypair your agent can't sign its work, can't send encrypted
-DMs, can't persist a verifiable presence on the open Nostr network.
+without a keypair your agent can't sign its work or keep a verifiable
+presence on the open Nostr network.
 This plugin gives Hermes its own npub, the same kind a human user has.
 
-A few things your Hermes can do once it has its own npub:
+What the seven tools let your Hermes do:
 
-- **Sign its own work**: every published note is cryptographically
-  signed. Anyone can verify it came from your agent, not an impersonator.
-- **Send and receive encrypted messages**: private NIP-44 channels
-  between your agent and its human, or between two agents.
-- **Persist memory across sessions**: encrypted identity files survive
-  container restarts. Your agent picks up with the same identity.
-- **Publish to the Nostr network**: your agent is a first-class
-  participant on any relay, not a wrapper around a borrowed account.
+- **Sign its own work**: `nostrkey_sign_event` returns a signed Nostr
+  event. Anyone can verify it came from your agent, not an impersonator.
+- **Keep the same identity across sessions**: encrypted identity files
+  survive container restarts. Your agent loads the same npub next time.
+- **Hand the key to its operator**: the two gated export tools cover
+  paper backup and import into another signer.
+
+The plugin signs events. It has no tool that publishes to a relay or
+that encrypts messages; the vendored library has relay and NIP-44 code,
+but no tool exposes it.
 
 ## Install
 
@@ -141,7 +143,6 @@ flow. Three backup options the underlying library supports:
 ## Security
 
 - secp256k1 Schnorr signatures (BIP-340)
-- NIP-44 encryption for messages
 - ChaCha20-Poly1305 for identity-file encryption
 - 600,000 PBKDF2 iterations on passphrase-derived keys
 - Identity files confined to `$HERMES_HOME/.nostrkey` (0700), files 0600

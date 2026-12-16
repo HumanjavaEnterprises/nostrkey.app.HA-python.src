@@ -60,8 +60,8 @@ ask why it's needed:
 > key right now?"
 
 Acceptable reasons to proceed:
-- Importing into another Nostr signer (e.g. a hardware wallet, an Alby
-  extension, NostrKey on a new device)
+- Importing into another Nostr signer (e.g. a hardware signer, a
+  browser signer extension, NostrKey on a new device)
 - Paper backup the operator is about to write down right now
 - Disaster recovery into a fresh Hermes install
 
@@ -137,7 +137,7 @@ that directory is refused.
 ### `nostrkey_sign_event` and `nostrkey_whoami`
 
 Safe. Sign uses the in-memory current identity; whoami returns only
-the npub.
+the npub and the public key hex.
 
 ---
 

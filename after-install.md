@@ -26,8 +26,9 @@ identity is gone; there is no recovery flow.
 ## Dependencies
 
 This plugin vendors the `nostrkey` library and depends on:
-`cryptography`, `bech32`, `mnemonic`, `websockets`. Hermes installs them
-into its venv on first load. If imports fail, run:
+`cryptography`, `bech32`, `mnemonic`, `websockets`. `plugin.yaml` does
+not declare them, so they must already be in the Hermes venv. If imports
+fail, run:
 
 ```bash
 uv pip install cryptography bech32 mnemonic websockets

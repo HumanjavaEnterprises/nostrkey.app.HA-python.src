@@ -46,7 +46,7 @@ Hermes loads the plugin via `importlib.util.spec_from_file_location`
 under namespace `_NS_PARENT.<slug>` with `__path__ = [plugin_dir]`. The
 vendored `nostrkey/` package's internal absolute imports
 (`from nostrkey.keys import ...`) need `plugin_dir` on `sys.path` to
-resolve. The 4-line shim at the top of `__init__.py` does that.
+resolve. The short shim at the top of `__init__.py` does that.
 
 If we ever move to relative imports throughout the vendored package,
 the shim can go.
@@ -73,4 +73,4 @@ or `load` explicitly.
 
 ## Page
 
-User-facing landing page is at https://loginwithnostr.com/python-agents. Source: `~/development/loginwithnostr.web.landingpage.src/docs/hermes/`.
+User-facing landing page is at https://loginwithnostr.com/python-agents. Source: `~/development/loginwithnostr.landingpage.src/docs/python-agents/`.
