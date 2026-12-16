@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RETIRED = "nostr" + "keep"
 SKIP_DIRS = {".git", ".venv", "venv", "dist", "build", "__pycache__", ".pytest_cache", "node_modules"}
-SKIP_FILES = {"CHANGELOG.md", "DESIGN-V2.md", Path(__file__).name}
+SKIP_FILES = {"CHANGELOG.md", Path(__file__).name}
 
 
 def _shipped_files():
