@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.2.3] - 2026-12-16
+
+### Security
+
+- **`nostrkey_save` and `nostrkey_load` are confined to `$HERMES_HOME/.nostrkey`.** `filepath` is a file name or path inside that directory. Symlinks are resolved first, and a path that lands outside is refused with an `Invalid path` error. Before, the tools accepted any path the model supplied.
+- `$HERMES_HOME/.nostrkey` is created with mode 0700. Identity files and the reveal audit log are created with mode 0600.
+- Updated the vendored `nostrkey` package from 0.2.9 to 0.3.8. This brings in the strict NIP-44 padding check, the remote signer fixes, verified relay subscriptions and `wss://` by default. See the core library changelog for the full list.
+- Documented the limit of the reveal gate in README.md and SKILL.md: an agent that can read the host environment or `$HERMES_HOME/.env` can read `NOSTRKEY_REVEAL_CODE`, so the gate protects against accidental disclosure, not against an agent with shell access.
+
+### Changed
+
+- The export tools now call the core `Identity.export_nsec` and `Identity.export_seed_phrase`, so there is one implementation of the reveal gate and audit log. The audit log stays at `$HERMES_HOME/.nostrkey/reveal_audit.log` unless the operator sets `NOSTRKEY_AUDIT_LOG`. Two error messages now use the core wording.
+- The seed phrase is held on the identity, so loading another identity with `nostrkey_load` no longer leaves the previous identity's seed phrase exportable.
+
+### Added
+
+- `nostrkey.sha256`, a per-file SHA-256 manifest of the vendored package, and a test that fails when the vendored copy drifts from it.
+- Unit tests for the path restriction and the reveal gate, and a GitHub Actions workflow that runs the tests on Python 3.10 and 3.12.
+
 ## [0.2.2] - 2026-12-16
 
 ### Changed

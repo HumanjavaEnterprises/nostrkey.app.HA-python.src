@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        # Same pins as the vendored core library (nostrkey 0.3.8).
+        run: pip install "cryptography>=48.0.1,<52.0" "websockets>=14.0,<17.0" "bech32>=1.2.0,<2.0" "mnemonic>=0.21" pytest
+      - name: Test
+        run: python -m pytest -q tests

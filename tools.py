@@ -10,51 +10,67 @@ via the gated ``nostrkey_export_nsec`` / ``nostrkey_export_seed_phrase``
 tools, which require ``NOSTRKEY_REVEAL_CODE`` env var + matching
 ``confirmation_code`` arg + ``purpose`` arg ≥20 chars. Failed and
 successful exports both append to ``$HERMES_HOME/.nostrkey/reveal_audit.log``.
+
+The gate and the audit log are the core library's
+(``Identity.export_nsec`` / ``Identity.export_seed_phrase``); this module
+only points the audit log at the Hermes path. Identity files are confined
+to ``$HERMES_HOME/.nostrkey`` (see ``_identity_path``).
 """
 
 from __future__ import annotations
 
-import datetime
 import json
 import os
-import secrets
 from pathlib import Path
 from typing import Any, Optional
 
 from nostrkey import Identity
+from nostrkey.identity import _audit
 
 from tools.registry import tool_error, tool_result
 
 
 _current: Optional[Identity] = None
-_current_seed_phrase: Optional[str] = None  # set only when generate(with_seed_phrase=True)
+
+_IDENTITY_FILENAME = "identity.nostrkey"
 
 
 def _hermes_home() -> Path:
     return Path(os.environ.get("HERMES_HOME", str(Path.home() / ".hermes")))
 
 
-def _default_identity_path() -> Path:
-    return _hermes_home() / ".nostrkey" / "identity.nostrkey"
+def _nostrkey_dir() -> Path:
+    """Return ``$HERMES_HOME/.nostrkey``, created owner-only (0700) if missing."""
+    path = _hermes_home() / ".nostrkey"
+    if not path.exists():
+        path.mkdir(parents=True, exist_ok=True)
+        path.chmod(0o700)
+    return path
 
 
-def _audit_log_path() -> Path:
-    return _hermes_home() / ".nostrkey" / "reveal_audit.log"
+def _identity_path(filepath: Optional[str] = None) -> Path:
+    """Resolve an identity file path, confined to ``$HERMES_HOME/.nostrkey``.
+
+    A relative path is taken relative to that directory. Symlinks are
+    resolved before the check, so a link that points outside is rejected.
+
+    Raises:
+        ValueError: If the resolved path is not inside the directory.
+    """
+    base = _nostrkey_dir().resolve()
+    path = (base / (filepath or _IDENTITY_FILENAME)).resolve()
+    if base not in path.parents:
+        raise ValueError(f"Invalid path: must be inside {base}")
+    return path
 
 
-def _audit(action: str, outcome: str, purpose: str = "") -> None:
-    """Append a single line to the reveal audit log. Best-effort:
-    never raises (audit failure must not block tool dispatch)."""
-    try:
-        path = _audit_log_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
-        purpose_snip = (purpose or "").replace("\n", " ")[:200]
-        line = f"{ts}\t{action}\t{outcome}\t{purpose_snip}\n"
-        with open(path, "a", encoding="utf-8") as f:
-            f.write(line)
-    except Exception:
-        pass
+def _use_hermes_audit_log() -> None:
+    """Point the core reveal audit log at ``$HERMES_HOME/.nostrkey``.
+
+    An operator-set ``NOSTRKEY_AUDIT_LOG`` is left alone.
+    """
+    if not os.environ.get("NOSTRKEY_AUDIT_LOG", "").strip():
+        os.environ["NOSTRKEY_AUDIT_LOG"] = str(_nostrkey_dir() / "reveal_audit.log")
 
 
 def _set_current(identity: Identity) -> None:
@@ -68,24 +84,6 @@ def _require_current() -> Identity:
             "No identity loaded. Call nostrkey_generate or nostrkey_load first."
         )
     return _current
-
-
-def _check_reveal_code(supplied: str) -> tuple[bool, str | None]:
-    """Constant-time compare against NOSTRKEY_REVEAL_CODE env. Returns (ok, error_msg)."""
-    expected = os.environ.get("NOSTRKEY_REVEAL_CODE", "").strip()
-    if not expected:
-        return False, (
-            "NOSTRKEY_REVEAL_CODE env var is not set on this Hermes instance. "
-            "The operator must set it (in $HERMES_HOME/.env or the shell that "
-            "launched Hermes) before any nsec or seed phrase can be exported. "
-            "This is intentional: the env var is the operator's proof-of-presence."
-        )
-    supplied = (supplied or "").strip()
-    if not supplied:
-        return False, "confirmation_code is required and must be a non-empty string."
-    if not secrets.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8")):
-        return False, "confirmation_code does not match NOSTRKEY_REVEAL_CODE; refusing export."
-    return True, None
 
 
 # -----------------------------
@@ -121,13 +119,11 @@ NOSTRKEY_GENERATE_SCHEMA = {
 
 
 def handle_nostrkey_generate(args: dict[str, Any], **kw) -> str:
-    global _current_seed_phrase
     try:
         with_seed = bool(args.get("with_seed_phrase", False))
         if with_seed:
-            identity, phrase = Identity.generate_with_seed()
+            identity, _ = Identity.generate_with_seed()
             _set_current(identity)
-            _current_seed_phrase = phrase
             return tool_result({
                 "npub": identity.npub,
                 "generated": True,
@@ -143,7 +139,6 @@ def handle_nostrkey_generate(args: dict[str, Any], **kw) -> str:
             })
         identity = Identity.generate()
         _set_current(identity)
-        _current_seed_phrase = None
         return tool_result({
             "npub": identity.npub,
             "generated": True,
@@ -199,29 +194,20 @@ NOSTRKEY_EXPORT_NSEC_SCHEMA = {
 
 
 def handle_nostrkey_export_nsec(args: dict[str, Any], **kw) -> str:
+    _use_hermes_audit_log()
+    purpose = (args.get("purpose") or "").strip()
     try:
         identity = _require_current()
     except RuntimeError as e:
         _audit("export_nsec", "no_identity_loaded")
         return tool_error(str(e))
+    try:
+        nsec = identity.export_nsec(args.get("confirmation_code", ""), purpose)
+    except PermissionError as e:
+        return tool_error(str(e))
 
-    ok, err = _check_reveal_code(args.get("confirmation_code", ""))
-    if not ok:
-        _audit("export_nsec", "code_mismatch_or_missing", args.get("purpose", ""))
-        return tool_error(err or "confirmation_code check failed")
-
-    purpose = (args.get("purpose") or "").strip()
-    if len(purpose) < 20:
-        _audit("export_nsec", "purpose_too_short", purpose)
-        return tool_error(
-            "purpose must be at least 20 characters describing why the unmasked "
-            "nsec is needed right now (e.g. 'importing into Alby browser extension', "
-            "'paper backup before agent deployment')."
-        )
-
-    _audit("export_nsec", "ok", purpose)
     return tool_result({
-        "nsec": identity.nsec,
+        "nsec": nsec,
         "purpose_logged": purpose,
         "_post_reveal_directive": (
             "The nsec is now in your context window. In your immediate next "
@@ -265,31 +251,25 @@ NOSTRKEY_EXPORT_SEED_PHRASE_SCHEMA = {
 
 
 def handle_nostrkey_export_seed_phrase(args: dict[str, Any], **kw) -> str:
-    if _current_seed_phrase is None:
-        _audit("export_seed_phrase", "no_seed_phrase_in_memory")
+    _use_hermes_audit_log()
+    purpose = (args.get("purpose") or "").strip()
+    try:
+        if _current is None:
+            _audit("export_seed_phrase", "no_seed_phrase_in_memory")
+            raise LookupError
+        seed_phrase = _current.export_seed_phrase(args.get("confirmation_code", ""), purpose)
+    except LookupError:
         return tool_error(
             "No seed phrase is held in memory. Generate the identity with "
             "nostrkey_generate(with_seed_phrase=true) to make a phrase available. "
             "Existing identities loaded from disk via nostrkey_load have the nsec "
             "but not the original 12-word phrase."
         )
+    except PermissionError as e:
+        return tool_error(str(e))
 
-    ok, err = _check_reveal_code(args.get("confirmation_code", ""))
-    if not ok:
-        _audit("export_seed_phrase", "code_mismatch_or_missing", args.get("purpose", ""))
-        return tool_error(err or "confirmation_code check failed")
-
-    purpose = (args.get("purpose") or "").strip()
-    if len(purpose) < 20:
-        _audit("export_seed_phrase", "purpose_too_short", purpose)
-        return tool_error(
-            "purpose must be at least 20 characters (e.g. 'paper backup before "
-            "deploying to production', 'rotating to a hardware signer')."
-        )
-
-    _audit("export_seed_phrase", "ok", purpose)
     return tool_result({
-        "seed_phrase": _current_seed_phrase,
+        "seed_phrase": seed_phrase,
         "purpose_logged": purpose,
         "_post_reveal_directive": (
             "The 12-word seed phrase is now in your context. Display it ONCE for "
@@ -341,6 +321,7 @@ NOSTRKEY_SAVE_SCHEMA = {
         "description": (
             "Encrypt and persist the currently loaded identity to disk. "
             "Default path is $HERMES_HOME/.nostrkey/identity.nostrkey. "
+            "Files can only be written inside $HERMES_HOME/.nostrkey. "
             "Requires a strong passphrase: there is no recovery if lost."
         ),
         "parameters": {
@@ -352,7 +333,7 @@ NOSTRKEY_SAVE_SCHEMA = {
                 },
                 "filepath": {
                     "type": "string",
-                    "description": "Override save path. Defaults to $HERMES_HOME/.nostrkey/identity.nostrkey.",
+                    "description": "File name or path inside $HERMES_HOME/.nostrkey. Defaults to identity.nostrkey.",
                 },
             },
             "required": ["passphrase"],
@@ -367,7 +348,7 @@ def handle_nostrkey_save(args: dict[str, Any], **kw) -> str:
         passphrase = args.get("passphrase")
         if not passphrase or not isinstance(passphrase, str):
             return tool_error("passphrase is required and must be a string")
-        path = Path(args.get("filepath") or _default_identity_path())
+        path = _identity_path(args.get("filepath"))
         path.parent.mkdir(parents=True, exist_ok=True)
         identity.save(str(path), passphrase)
         return tool_result({"saved_to": str(path), "npub": identity.npub})
@@ -385,7 +366,8 @@ NOSTRKEY_LOAD_SCHEMA = {
         "name": "nostrkey_load",
         "description": (
             "Decrypt and load an identity from disk, making it the current "
-            "identity. Default path is $HERMES_HOME/.nostrkey/identity.nostrkey."
+            "identity. Default path is $HERMES_HOME/.nostrkey/identity.nostrkey. "
+            "Files can only be read from inside $HERMES_HOME/.nostrkey."
         ),
         "parameters": {
             "type": "object",
@@ -396,7 +378,7 @@ NOSTRKEY_LOAD_SCHEMA = {
                 },
                 "filepath": {
                     "type": "string",
-                    "description": "Override load path. Defaults to $HERMES_HOME/.nostrkey/identity.nostrkey.",
+                    "description": "File name or path inside $HERMES_HOME/.nostrkey. Defaults to identity.nostrkey.",
                 },
             },
             "required": ["passphrase"],
@@ -410,7 +392,7 @@ def handle_nostrkey_load(args: dict[str, Any], **kw) -> str:
         passphrase = args.get("passphrase")
         if not passphrase or not isinstance(passphrase, str):
             return tool_error("passphrase is required and must be a string")
-        path = Path(args.get("filepath") or _default_identity_path())
+        path = _identity_path(args.get("filepath"))
         if not path.exists():
             return tool_error(f"identity file not found: {path}")
         identity = Identity.load(str(path), passphrase)

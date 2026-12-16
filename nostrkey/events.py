@@ -16,7 +16,7 @@ from nostrkey._secp256k1 import schnorr_verify as _schnorr_verify
 class NostrEvent:
     """A signed Nostr event.
 
-    Warning: Do not modify fields after signing, or the signature will be invalid.
+    Warning: Do not modify fields after signing: the signature will be invalid.
     """
 
     id: str
@@ -54,6 +54,53 @@ class UnsignedEvent:
     def __post_init__(self):
         if self.created_at == 0:
             self.created_at = int(time.time())
+
+
+def _is_hex(value: object, length: int) -> bool:
+    """Return True if `value` is a lowercase hex string of exactly `length` chars."""
+    return (
+        isinstance(value, str)
+        and len(value) == length
+        and all(c in "0123456789abcdef" for c in value)
+    )
+
+
+def _is_int(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def event_from_dict(data: object) -> NostrEvent | None:
+    """Build a NostrEvent from untrusted JSON, or return None if malformed.
+
+    Checks that every NIP-01 field is present with the right type. It does
+    not check the id or signature; call verify_event for that.
+    """
+    if not isinstance(data, dict):
+        return None
+    tags = data.get("tags")
+    if not (
+        _is_hex(data.get("id"), 64)
+        and _is_hex(data.get("pubkey"), 64)
+        and _is_hex(data.get("sig"), 128)
+        and _is_int(data.get("created_at"))
+        and _is_int(data.get("kind"))
+        and isinstance(data.get("content"), str)
+        and isinstance(tags, list)
+        and all(
+            isinstance(tag, list) and all(isinstance(item, str) for item in tag)
+            for tag in tags
+        )
+    ):
+        return None
+    return NostrEvent(
+        id=data["id"],
+        pubkey=data["pubkey"],
+        created_at=data["created_at"],
+        kind=data["kind"],
+        tags=tags,
+        content=data["content"],
+        sig=data["sig"],
+    )
 
 
 def serialize_event(pubkey: str, event: UnsignedEvent) -> str:
@@ -103,18 +150,17 @@ def sign_event(private_key_hex: str, event: UnsignedEvent) -> NostrEvent:
 
 
 def verify_event(event: NostrEvent) -> bool:
-    """Verify a signed event's signature."""
-    unsigned = UnsignedEvent(
-        kind=event.kind,
-        content=event.content,
-        tags=event.tags,
-        created_at=event.created_at,
-    )
-    expected_id = compute_event_id(event.pubkey, unsigned)
-    if not hmac.compare_digest(expected_id, event.id):
-        return False
-
+    """Verify a signed event's id and signature. Never raises."""
     try:
+        unsigned = UnsignedEvent(
+            kind=event.kind,
+            content=event.content,
+            tags=event.tags,
+            created_at=event.created_at,
+        )
+        expected_id = compute_event_id(event.pubkey, unsigned)
+        if not hmac.compare_digest(expected_id, event.id):
+            return False
         return _schnorr_verify(
             bytes.fromhex(event.pubkey), bytes.fromhex(event.id), bytes.fromhex(event.sig)
         )

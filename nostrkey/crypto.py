@@ -10,6 +10,10 @@ import struct
 
 from nostrkey._secp256k1 import ecdh as _ecdh
 
+#: NIP-44 v2 payload size limits (decoded bytes).
+_MIN_PAYLOAD_LEN = 99
+_MAX_PAYLOAD_LEN = 65603
+
 
 def _compute_shared_secret(private_key_hex: str, public_key_hex: str) -> bytes:
     """Compute the shared secret between two keys using ECDH."""
@@ -54,13 +58,21 @@ def _pad_plaintext(plaintext: bytes) -> bytes:
 
 
 def _unpad_plaintext(padded: bytes) -> bytes:
-    """Remove padding from decrypted plaintext."""
+    """Remove padding from decrypted plaintext, validating per NIP-44 v2.
+
+    The declared length must be non-zero and the total buffer length must be
+    exactly 2 + calc_padded_len(declared_len); inconsistent padding is
+    rejected rather than silently accepted.
+    """
     if len(padded) < 2:
         raise ValueError("Decryption failed")
-    actual_len = struct.unpack(">H", padded[:2])[0]
-    if actual_len > len(padded) - 2:
+    unpadded_len = struct.unpack(">H", padded[:2])[0]
+    if unpadded_len == 0:
         raise ValueError("Decryption failed")
-    return padded[2 : 2 + actual_len]
+    unpadded = padded[2 : 2 + unpadded_len]
+    if len(unpadded) != unpadded_len or len(padded) != 2 + _calc_padded_len(unpadded_len):
+        raise ValueError("Decryption failed")
+    return unpadded
 
 
 def encrypt(sender_nsec: str, recipient_npub: str, plaintext: str) -> str:
@@ -119,6 +131,10 @@ def decrypt(recipient_nsec: str, sender_npub: str, ciphertext_b64: str) -> str:
 
     Returns:
         Decrypted plaintext string.
+
+    Raises:
+        ValueError: If the payload is not strict base64, is outside the
+            NIP-44 v2 size limits, or fails authentication.
     """
     import base64
 
@@ -127,10 +143,18 @@ def decrypt(recipient_nsec: str, sender_npub: str, ciphertext_b64: str) -> str:
     privkey_hex = nsec_to_hex(recipient_nsec) if recipient_nsec.startswith("nsec") else recipient_nsec
     pubkey_hex = npub_to_hex(sender_npub) if sender_npub.startswith("npub") else sender_npub
 
-    payload = base64.b64decode(ciphertext_b64)
+    # Bound the input before decoding (4 base64 chars per 3 bytes).
+    if len(ciphertext_b64) > (_MAX_PAYLOAD_LEN + 2) // 3 * 4:
+        raise ValueError("Ciphertext too long")
+    try:
+        payload = base64.b64decode(ciphertext_b64, validate=True)
+    except ValueError:
+        raise ValueError("Ciphertext is not valid base64") from None
 
-    if len(payload) < 99:
+    if len(payload) < _MIN_PAYLOAD_LEN:
         raise ValueError("Ciphertext too short")
+    if len(payload) > _MAX_PAYLOAD_LEN:
+        raise ValueError("Ciphertext too long")
 
     version = payload[0]
     if version != 2:

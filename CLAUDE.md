@@ -14,6 +14,16 @@ The bundled `nostrkey/` directory is a vendored copy of the core
 library from the OC repo. Bugfixes that touch crypto must be applied
 to both repos until/unless we collapse to a single source of truth.
 
+To re-vendor: copy the OC repo's `src/nostrkey/` over `nostrkey/`
+(no `__pycache__`), then regenerate the manifest from the repo root:
+
+```bash
+find nostrkey -type f -not -path '*/__pycache__/*' | sort | xargs shasum -a 256 > nostrkey.sha256
+```
+
+`tests/test_vendored_nostrkey.py` fails when `nostrkey/` and
+`nostrkey.sha256` disagree, so never edit the vendored files in place.
+
 ## Layout
 
 ```

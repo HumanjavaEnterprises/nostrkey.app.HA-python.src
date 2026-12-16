@@ -1,5 +1,5 @@
 name: nostrkey
-version: 0.2.2
+version: 0.2.3
 description: "Give your Hermes Agent its own Nostr identity. Generate keypairs, sign events, encrypt to disk, back up identities. Seven tools. nsec and seed phrase are NEVER returned by generate/load; retrieval requires the gated nostrkey_export_nsec / nostrkey_export_seed_phrase tools, which need NOSTRKEY_REVEAL_CODE env var + matching confirmation_code + purpose ≥20 chars. All export attempts logged to $HERMES_HOME/.nostrkey/reveal_audit.log. See SKILL.md for the three-level disclosure protocol."
 provides_tools:
   - nostrkey_generate

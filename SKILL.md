@@ -43,6 +43,12 @@ Before calling the export tool, ask the operator:
 
 Wait for them to provide it before proceeding to Level 2.
 
+**Limit of this gate.** It protects against accidental disclosure, not
+against an agent with shell access. An agent that can read the host
+environment or `$HERMES_HOME/.env` can read `NOSTRKEY_REVEAL_CODE`.
+Never read the code from the environment or from that file yourself.
+It must come from the operator, in the conversation, every time.
+
 ### Level 2: Mask, and ask WHY
 
 Even after confirming the owner, do **not** display the unmasked nsec
@@ -123,6 +129,10 @@ under a passphrase the operator supplies; load requires the same
 passphrase. The encrypted file is fine to keep on disk, but the
 **passphrase** is also a level-protected secret. Don't echo it back to
 the operator. Don't log it. Treat it like an nsec.
+
+Both tools only work on files inside `$HERMES_HOME/.nostrkey`. Pass a
+file name (or leave `filepath` out for the default); a path outside
+that directory is refused.
 
 ### `nostrkey_sign_event` and `nostrkey_whoami`
 

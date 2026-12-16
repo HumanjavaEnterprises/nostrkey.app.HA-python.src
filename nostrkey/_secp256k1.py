@@ -2,6 +2,10 @@
 
 Replaces the secp256k1 C binding with cryptography's EC primitives
 plus a BIP-340 Schnorr implementation. Zero native build dependencies.
+
+Not constant-time: the Schnorr point and scalar arithmetic here is plain
+Python integer math, so its running time depends on secret values. Do not
+use it where an attacker can measure signing time precisely.
 """
 
 from __future__ import annotations
@@ -111,7 +115,13 @@ def schnorr_sign(private_key_bytes: bytes, msg_hash: bytes) -> bytes:
 
     Returns:
         64-byte Schnorr signature.
+
+    Raises:
+        ValueError: If the key or message hash is invalid.
+        RuntimeError: If the fresh signature fails self-verification.
     """
+    if len(msg_hash) != 32:
+        raise ValueError("Message hash must be 32 bytes")
     d = int.from_bytes(private_key_bytes, "big")
     P_point = _point_mul(d, G)
     if P_point is None:
@@ -132,7 +142,7 @@ def schnorr_sign(private_key_bytes: bytes, msg_hash: bytes) -> bytes:
         % N
     )
     if k0 == 0:
-        raise ValueError("Nonce is zero, retry with different aux randomness")
+        raise ValueError("Nonce is zero; retry with different aux randomness")
 
     R = _point_mul(k0, G)
     if R is None:
@@ -149,6 +159,10 @@ def schnorr_sign(private_key_bytes: bytes, msg_hash: bytes) -> bytes:
         % N
     )
     sig = R[0].to_bytes(32, "big") + ((k + e * d) % N).to_bytes(32, "big")
+    # BIP-340 recommends verifying before returning, so a faulty computation
+    # never releases a signature that could leak the key.
+    if not schnorr_verify(px, msg_hash, sig):
+        raise RuntimeError("Schnorr signature failed self-verification")
     return sig
 
 
@@ -161,9 +175,15 @@ def schnorr_verify(public_key_x_bytes: bytes, msg_hash: bytes, sig: bytes) -> bo
         sig: 64-byte signature.
 
     Returns:
-        True if the signature is valid.
+        True if the signature is valid. False for any wrong-length input or
+        a public key x coordinate that is not below the field prime.
     """
-    P_point = _lift_x(int.from_bytes(public_key_x_bytes, "big"))
+    if len(public_key_x_bytes) != 32 or len(msg_hash) != 32 or len(sig) != 64:
+        return False
+    px = int.from_bytes(public_key_x_bytes, "big")
+    if px >= P:
+        return False
+    P_point = _lift_x(px)
     if P_point is None:
         return False
 
@@ -196,11 +216,21 @@ def ecdh(private_key_bytes: bytes, public_key_x_bytes: bytes) -> bytes:
 
     Returns:
         32-byte shared secret.
+
+    Raises:
+        ValueError: If the public key is not 32 bytes, has x at or above
+            the field prime, or is not on the curve.
     """
     d = int.from_bytes(private_key_bytes, "big")
 
+    if len(public_key_x_bytes) != 32:
+        raise ValueError("Invalid public key")
+    px = int.from_bytes(public_key_x_bytes, "big")
+    if px >= P:
+        raise ValueError("Invalid public key")
+
     # Reconstruct full public key (assume even y)
-    point = _lift_x(int.from_bytes(public_key_x_bytes, "big"))
+    point = _lift_x(px)
     if point is None:
         raise ValueError("Invalid public key")
 

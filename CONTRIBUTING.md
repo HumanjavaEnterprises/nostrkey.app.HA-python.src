@@ -28,7 +28,7 @@ Requirements: Python 3.10 or newer.
 git clone https://github.com/<your-username>/nostrkey.app.HA-python.src.git
 cd nostrkey.app.HA-python.src
 python -m venv .venv && source .venv/bin/activate
-pip install pytest
+pip install cryptography bech32 mnemonic websockets pytest
 ```
 
 ## Before opening a pull request

@@ -111,6 +111,23 @@ code, validates the purpose length, logs the attempt to
 the nsec with a directive that tells the model to display once,
 declare wiped, and warn about chat persistence.
 
+### What the gate does not protect against
+
+The gate stops accidental disclosure. It does not stop an agent that has
+shell or file access on the host. `NOSTRKEY_REVEAL_CODE` lives in the
+host environment or in `$HERMES_HOME/.env`, and an agent that can read
+either one can read the code and pass it to the export tools. If your
+agent has shell access, set the code only for the moment you need an
+export, then unset it and restart Hermes.
+
+## Identity files
+
+`nostrkey_save` and `nostrkey_load` only work on files inside
+`$HERMES_HOME/.nostrkey`. A `filepath` is a file name or path inside
+that directory; symlinks are resolved first, and anything that lands
+outside is refused. The plugin creates the directory with mode 0700.
+Identity files and the audit log are created with mode 0600.
+
 ## Backup & Recovery
 
 If the encrypted identity file is gone, that identity is gone. No reset
@@ -129,7 +146,8 @@ flow. Three backup options the underlying library supports:
 - NIP-44 encryption for messages
 - ChaCha20-Poly1305 for identity-file encryption
 - 600,000 PBKDF2 iterations on passphrase-derived keys
-- Path-traversal validation on save/load file paths
+- Identity files confined to `$HERMES_HOME/.nostrkey` (0700), files 0600
+- The vendored `nostrkey/` package is checked against `nostrkey.sha256` by the tests
 
 ## Sibling Project
 
