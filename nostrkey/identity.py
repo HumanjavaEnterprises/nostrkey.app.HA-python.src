@@ -1,4 +1,4 @@
-"""High-level OpenClaw identity management.
+"""High-level identity management for AI agents.
 
 Provides a simple interface for creating, saving, loading, and using
 a Nostr identity for AI entities.
@@ -133,7 +133,7 @@ def _check_reveal_code(supplied: str) -> tuple[bool, Optional[str]]:
 
 @dataclass
 class Identity:
-    """A Nostr identity for an OpenClaw AI entity.
+    """A Nostr identity for an AI agent.
 
     Holds the keypair and provides methods for signing events,
     saving/loading identity files, and accessing key formats.
@@ -281,8 +281,8 @@ class Identity:
     def load(cls, filepath: str, passphrase: str) -> Identity:
         """Load an identity from an encrypted file.
 
-        Supports version 1 (XOR, no auth), version 2 (XOR + HMAC),
-        and version 3 (ChaCha20-Poly1305 AEAD).
+        Supports version 2 (XOR + HMAC) and version 3 (ChaCha20-Poly1305
+        AEAD). Version 1 files (XOR, no auth) are rejected with a ValueError.
 
         Args:
             filepath: Path to the identity file.

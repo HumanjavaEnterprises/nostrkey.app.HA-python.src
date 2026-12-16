@@ -1,7 +1,8 @@
 """Minimal ChaCha20 implementation for NIP-44 encryption.
 
-This is a pure-Python fallback. For production use, consider replacing with
-a C-backed implementation like `cryptography` package.
+Pure-Python ChaCha20 stream cipher used by ``nostrkey.crypto`` for NIP-44 v2
+encryption and decryption. It is the only ChaCha20 implementation the
+package uses (NIP-44 needs raw ChaCha20 with a 12-byte nonce, not an AEAD).
 """
 
 from __future__ import annotations

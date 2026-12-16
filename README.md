@@ -5,7 +5,7 @@
 A Hermes plugin that wraps the `nostrkey` Nostr-identity library and
 exposes it as seven agent tools. Same crypto, same wire format, same npub
 as the human-facing [NostrKey](https://nostrkey.com) browser extension
-and the OpenClaw [`pip install nostrkey`](https://pypi.org/project/nostrkey/) SDK.
+and the [`pip install nostrkey`](https://pypi.org/project/nostrkey/) SDK.
 
 The nsec and seed phrase are never returned by generate or load;
 retrieval goes through two gated export tools (see
@@ -150,7 +150,7 @@ flow. Three backup options the underlying library supports:
 
 ## Sibling Project
 
-The OpenClaw build of this same library lives at
+The standalone Python SDK build of this same library lives at
 [`nostrkey.app.OC-python.src`](https://github.com/HumanjavaEnterprises/nostrkey.app.OC-python.src)
 and ships as `pip install nostrkey`. It is the source of the core
 library; this plugin vendors a copy in `nostrkey/`, so fixes land

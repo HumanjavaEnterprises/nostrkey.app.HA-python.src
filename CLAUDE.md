@@ -1,7 +1,7 @@
 # NostrKey for Hermes: dev context
 
 This is the **Hermes Agent** build of nostrkey. Sibling repo:
-`~/development/nostrkey.app.OC-python.src` (the OpenClaw build, which
+`~/development/nostrkey.app.OC-python.src` (the standalone Python SDK, which
 publishes `pip install nostrkey`).
 
 ## What this repo is

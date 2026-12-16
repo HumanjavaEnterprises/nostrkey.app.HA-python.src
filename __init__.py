@@ -1,7 +1,7 @@
 """nostrkey plugin for Hermes Agent.
 
 Vendors the nostrkey library (sibling ``nostrkey/`` package) and exposes
-five tools to the agent. The plugin is loaded by Hermes via
+seven tools to the agent. The plugin is loaded by Hermes via
 ``importlib.util.spec_from_file_location`` against this file; we add the
 plugin directory to ``sys.path`` so the bundled ``nostrkey`` package's
 internal absolute imports resolve.

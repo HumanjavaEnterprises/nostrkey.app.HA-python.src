@@ -1,6 +1,6 @@
 """NIP-46 Nostr Connect (Bunker) client for delegated signing.
 
-Allows an OpenClaw bot to request signing from a human's NostrKey app
+Allows an AI agent to request signing from a human's NostrKey app
 via relay-mediated encrypted messages.
 """
 
@@ -37,7 +37,7 @@ class BunkerClient:
     """NIP-46 bunker client for delegated signing.
 
     The bot connects to a relay and communicates with the human's
-    NostrKey via encrypted NIP-04/NIP-44 messages.
+    NostrKey via encrypted NIP-44 messages.
 
     Usage:
         bunker = BunkerClient(bot_nsec_hex)

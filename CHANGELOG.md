@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.4] - 2026-12-16
+
+Docs and metadata corrections. No behaviour change.
+
+### Changed
+
+- Re-vendored `nostrkey` 0.3.9 (docstring and metadata corrections only) and regenerated `nostrkey.sha256`.
+- Plugin module docstring now says seven tools, matching what `register` exposes.
+- Docs no longer describe the underlying SDK as an OpenClaw build.
+
 ## [0.2.3] - 2026-12-16
 
 ### Security

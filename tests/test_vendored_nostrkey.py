@@ -35,4 +35,4 @@ def test_plugin_uses_vendored_copy(plugin):
     import nostrkey
 
     assert Path(nostrkey.__file__).resolve().parent == VENDORED
-    assert nostrkey.__version__ == "0.3.8"
+    assert nostrkey.__version__ == "0.3.9"
