@@ -2,7 +2,7 @@
 name: nostrkey
 description: Protocol for handling Nostr private keys (nsec) and seed phrases. v0.2 hardens the protocol with code-enforced gating; generate/load never return secrets; export requires NOSTRKEY_REVEAL_CODE env match + purpose. The agent must still follow the three-level disclosure rule on top (owner verification, masking-by-default, post-reveal context wipe).
 trigger: when the agent generates, exports, displays, or is asked to reveal a Nostr private key (nsec) or BIP-39 seed phrase
-version: 0.2.0
+version: 0.2.3
 ---
 
 # nostrkey: handling private key material
@@ -119,8 +119,8 @@ tool returns an error and logs the attempt.
 Same gating as `nostrkey_export_nsec`, retrieves the BIP-39 phrase if
 the identity was created with `with_seed_phrase=true`. Identities
 loaded from disk via `nostrkey_load` don't have the original phrase
-available: it's discarded after generation since the encrypted file
-is the authoritative store.
+available: the phrase is held in memory only for the session that
+generated it and is not stored in the encrypted file.
 
 ### `nostrkey_save` and `nostrkey_load`
 

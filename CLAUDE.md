@@ -8,11 +8,10 @@ publishes `pip install nostrkey`).
 
 A Hermes plugin (per the `plugins/` shape: `plugin.yaml` manifest +
 `__init__.py` with `register(ctx)` + `tools.py` with handlers) that
-exposes the `nostrkey` library as five agent tools.
+exposes the `nostrkey` library as seven agent tools.
 
 The bundled `nostrkey/` directory is a vendored copy of the core
-library from the OC repo. Bugfixes that touch crypto must be applied
-to both repos until/unless we collapse to a single source of truth.
+library from the OC repo. Fix the OC repo first, then re-vendor here.
 
 To re-vendor: copy the OC repo's `src/nostrkey/` over `nostrkey/`
 (no `__pycache__`), then regenerate the manifest from the repo root:
@@ -30,9 +29,12 @@ find nostrkey -type f -not -path '*/__pycache__/*' | sort | xargs shasum -a 256 
 nostrkey.app.HA-python.src/
 ├── plugin.yaml              # Hermes manifest
 ├── __init__.py              # register(ctx): adds plugin dir to sys.path, then registers tools
-├── tools.py                 # Schemas + handlers (5 tools)
+├── tools.py                 # Schemas + handlers (7 tools)
 ├── after-install.md         # Shown after `hermes plugins install`
+├── SKILL.md                 # Reveal protocol for the agent (version tracks plugin.yaml)
 ├── nostrkey/                # Vendored core lib (mirror of OC repo's src/nostrkey/)
+├── nostrkey.sha256          # Per-file manifest of the vendored copy
+├── tests/                   # python -m pytest tests
 ├── README.md
 ├── LICENSE
 └── CLAUDE.md                # This file

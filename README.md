@@ -3,17 +3,14 @@
 **Give your Hermes Agent its own cryptographic identity.**
 
 A Hermes plugin that wraps the `nostrkey` Nostr-identity library and
-exposes it as five agent tools. Same crypto, same wire format, same npub
+exposes it as seven agent tools. Same crypto, same wire format, same npub
 as the human-facing [NostrKey](https://nostrkey.com) browser extension
 and the OpenClaw [`pip install nostrkey`](https://pypi.org/project/nostrkey/) SDK.
 
-**v0.2.0**: seven tools. nsec and seed phrase are NEVER returned by
-generate/load; retrieval requires the gated
-`nostrkey_export_nsec` / `nostrkey_export_seed_phrase` tools, which
-need `NOSTRKEY_REVEAL_CODE` env var + matching confirmation_code +
-purpose ≥20 chars. Constant-time code compare. All export attempts
-audit-logged. Encrypted backup with PBKDF2 + ChaCha20-Poly1305, BIP-39
-seed phrase support, zero C dependencies.
+The nsec and seed phrase are never returned by generate or load;
+retrieval goes through two gated export tools (see
+[Reveal protocol](#reveal-protocol)). Encrypted backup, BIP-39 seed
+phrase support, zero C dependencies.
 
 ## Why?
 
@@ -133,8 +130,9 @@ Identity files and the audit log are created with mode 0600.
 If the encrypted identity file is gone, that identity is gone. No reset
 flow. Three backup options the underlying library supports:
 
-1. **Seed phrase**: call `nostrkey_generate` with `with_seed_phrase: true`
-   and write the 12 words on paper.
+1. **Seed phrase**: call `nostrkey_generate` with `with_seed_phrase: true`,
+   retrieve the 12 words with `nostrkey_export_seed_phrase` in the same
+   session, and write them on paper.
 2. **Encrypted file**: `nostrkey_save` writes to disk; copy that file
    to backup storage.
 3. **Encrypted token**: exposed by the library directly; a future tool
@@ -153,8 +151,9 @@ flow. Three backup options the underlying library supports:
 
 The OpenClaw build of this same library lives at
 [`nostrkey.app.OC-python.src`](https://github.com/HumanjavaEnterprises/nostrkey.app.OC-python.src)
-and ships as `pip install nostrkey`. Both repos vendor the same core
-crypto module, so bugfixes need to land in both.
+and ships as `pip install nostrkey`. It is the source of the core
+library; this plugin vendors a copy in `nostrkey/`, so fixes land
+there first and are re-vendored here.
 
 ## License
 

@@ -22,14 +22,17 @@ reporting.
 
 | Version | Supported |
 |---|---|
-| 0.2.x | Yes |
+| 0.2.3 and newer | Yes |
 | Older | No, please update |
 
 ## Scope notes
 
 - The tiered reveal protocol is a security boundary: any path that lets an
   agent (or a prompt injected into one) surface an nsec without the required
-  level of operator confirmation is in scope and high priority.
+  level of operator confirmation is in scope and high priority. One limit
+  is known and documented in the README ("What the gate does not protect
+  against"): an agent that can read the host environment can read the
+  reveal code.
 - Tool-level bypasses (calling internals directly to skip a gate) are in scope.
 - Vulnerabilities in dependencies should go to the upstream project first;
   tell us too if this plugin's usage of the dependency makes it exploitable.
