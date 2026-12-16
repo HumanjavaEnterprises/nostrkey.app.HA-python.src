@@ -57,7 +57,7 @@ class RelayClient:
     """Async WebSocket client for a Nostr relay.
 
     Usage:
-        async with RelayClient("wss://relay.nostrkeep.com") as relay:
+        async with RelayClient("wss://relay.nostrkey.com") as relay:
             await relay.publish(event)
 
             async for event in relay.subscribe([{"kinds": [1], "limit": 10}]):
