@@ -23,7 +23,7 @@ from nostrkey.events import (
     verify_event,
 )
 from nostrkey.keys import _validate_hex_key, npub_to_hex, private_key_to_public_key
-from nostrkey.relay import validate_relay_url
+from nostrkey.relay import _parse_message, validate_relay_url
 
 
 logger = logging.getLogger(__name__)
@@ -153,7 +153,10 @@ class BunkerClient:
         })
         response = await self._send_request("sign_event", [event_json])
         if response and response.get("result"):
-            event = event_from_dict(json.loads(response["result"]))
+            try:
+                event = event_from_dict(json.loads(response["result"]))
+            except (ValueError, TypeError):
+                event = None
             if event is None:
                 raise ValueError("Remote signer returned a malformed event")
             if not verify_event(event):
@@ -218,22 +221,24 @@ class BunkerClient:
             ) from None
 
     async def _wait_for_response(self, request_id: str) -> dict | None:
-        """Read relay messages until the response with `request_id` arrives."""
+        """Read relay messages until the response with `request_id` arrives.
+
+        The relay is untrusted: malformed messages are skipped, and a
+        wrapper event must verify and come from the remote signer.
+        """
         async for raw in self._ws:
-            data = json.loads(raw)
-            if data[0] == "EVENT" and data[1] == self._sub_id:
-                evt = data[2]
-                if evt["pubkey"] != self._remote_pubkey:
-                    continue
-                try:
-                    decrypted = decrypt(self._privkey, evt["pubkey"], evt["content"])
-                    response = json.loads(decrypted)
-                    if response.get("id") == request_id:
-                        return response
-                except (json.JSONDecodeError, ValueError, KeyError) as exc:
-                    logger.debug("Failed to process bunker response: %s", type(exc).__name__)
-                    continue
-            elif data[0] == "EOSE":
+            data = _parse_message(raw)
+            if len(data) < 3 or data[0] != "EVENT" or data[1] != self._sub_id:
                 continue
+            evt = event_from_dict(data[2])
+            if evt is None or evt.pubkey != self._remote_pubkey or not verify_event(evt):
+                continue
+            try:
+                response = json.loads(decrypt(self._privkey, evt.pubkey, evt.content))
+            except ValueError as exc:
+                logger.debug("Failed to process bunker response: %s", type(exc).__name__)
+                continue
+            if isinstance(response, dict) and response.get("id") == request_id:
+                return response
 
         return None

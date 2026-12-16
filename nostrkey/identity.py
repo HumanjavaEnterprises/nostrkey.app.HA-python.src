@@ -74,7 +74,12 @@ def _open_private(path: str | os.PathLike, flags: int) -> int:
     """
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | flags | getattr(os, "O_NOFOLLOW", 0), 0o600)
     try:
-        os.chmod(path, 0o600)
+        # Set the mode on the descriptor where possible, so a path swapped
+        # after the open cannot redirect the chmod.
+        if hasattr(os, "fchmod"):
+            os.fchmod(fd, 0o600)
+        else:
+            os.chmod(path, 0o600)
     except OSError:
         os.close(fd)
         raise
